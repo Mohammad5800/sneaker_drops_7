@@ -6,6 +6,7 @@ import com.pluralsight.sneakerdrops.repository.SneakerRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -22,21 +23,50 @@ public class SneakerService {
         return sneakerRepository.findAll();
     }
 
-    // GET ONE SNEAKER BY ID
+    // GET ONE SNEAKER
     public Sneaker getById(int id) {
         return sneakerRepository.findById(id).orElse(null);
     }
 
-    // TASK 1: CREATE A NEW SNEAKER
+    // SEARCH SNEAKERS
+    public List<Sneaker> search(
+            String brand,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            Boolean limited
+    ) {
+
+        List<Sneaker> sneakers;
+
+        if (brand == null) {
+            sneakers = sneakerRepository.findAll();
+        } else {
+            sneakers = sneakerRepository.findByBrand(brand);
+        }
+
+        return sneakers.stream()
+                .filter(sneaker ->
+                        minPrice == null ||
+                                sneaker.getPrice().compareTo(minPrice) >= 0
+                )
+                .filter(sneaker ->
+                        maxPrice == null ||
+                                sneaker.getPrice().compareTo(maxPrice) <= 0
+                )
+                .filter(sneaker ->
+                        limited == null ||
+                                sneaker.isLimitedEdition() == limited
+                )
+                .toList();
+    }
+
+    // CREATE SNEAKER
     public Sneaker create(Sneaker sneaker) {
-
-        // Always generate a new ID.
         sneaker.setSneakerId(0);
-
         return sneakerRepository.save(sneaker);
     }
 
-    // TASK 3: UPDATE AN EXISTING SNEAKER
+    // UPDATE SNEAKER
     @Transactional
     public Sneaker update(int id, Sneaker sneaker) {
 
@@ -56,7 +86,7 @@ public class SneakerService {
         return sneakerRepository.save(existingSneaker);
     }
 
-    // TASK 5: DELETE A SNEAKER
+    // DELETE SNEAKER
     @Transactional
     public boolean delete(int id) {
 
@@ -65,7 +95,6 @@ public class SneakerService {
         }
 
         sneakerRepository.deleteById(id);
-
         return true;
     }
 }
