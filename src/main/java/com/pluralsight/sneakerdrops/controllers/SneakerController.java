@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -20,11 +21,20 @@ public class SneakerController {
         this.sneakerService = sneakerService;
     }
 
-    // GET ALL SNEAKERS
+    // GET ALL OR SEARCH SNEAKERS
     @GetMapping
-    public List<Sneaker> getAll() {
-
-        return sneakerService.getAll();
+    public List<Sneaker> getAll(
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) Boolean limited
+    ) {
+        return sneakerService.search(
+                brand,
+                minPrice,
+                maxPrice,
+                limited
+        );
     }
 
     // GET ONE SNEAKER BY ID
@@ -50,15 +60,14 @@ public class SneakerController {
         return sneaker;
     }
 
-    // TASK 2: CREATE A NEW SNEAKER
+    // CREATE A NEW SNEAKER
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Sneaker create(@RequestBody Sneaker sneaker) {
-
         return sneakerService.create(sneaker);
     }
 
-    // TASK 4: UPDATE AN EXISTING SNEAKER
+    // UPDATE AN EXISTING SNEAKER
     @PutMapping("/{id}")
     public Sneaker update(
             @PathVariable int id,
@@ -85,7 +94,7 @@ public class SneakerController {
         return updatedSneaker;
     }
 
-    // TASK 6: DELETE A SNEAKER
+    // DELETE A SNEAKER
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable int id) {
